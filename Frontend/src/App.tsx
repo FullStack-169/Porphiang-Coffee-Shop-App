@@ -1,41 +1,45 @@
+import { useEffect, useState } from 'react'
 import './App.css'
+import CoffeeCard from './components/CoffeeCard';
 
-function App() {
+interface Product {
+  id: string,
+  name: string,
+  thaiName: string,
+  description: string,
+  category: string,
+  price: number
+}
+
+export default function App() {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/products").then((res) => {
+      if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+      return res.json();
+    }).then((json) => setProducts(json.data)).catch((error) => {
+      console.error("Failed to fetch products:", error);
+    });
+  }, [])
 
   return (
     <>
-      <header>
-        <h1>กาแฟไก่นำโชค</h1>
-        <p id="lede">กาแฟสำหรับคนที่อยากดื่มกาแฟ</p>
-      </header>
-
-      <nav aria-label="เมนูหลัก">
-        <a href="#coffees">รายการกาแฟ</a>
-        <a href="#order">การสั่งซื้อ</a>
-      </nav>
+      <img id="hero" src='src\assets\hero.jpeg'/>
 
       <main>
         <section id="coffees" aria-labelledby="coffees-heading">
-          <h2 id="coffees-heading">รายการกาแฟ</h2>
+          <h1 id="coffees-heading">การสั่งซื้อ</h1>
+          <div id="products-filter">
+            <input id="products-text-filter" type='text'/>
+            <
+          </div>
           <div id="coffees-list">
-            <article className="coffee-card">
-              <h3>เอสเปรสโซ</h3>
-              <p><strong>ประเภท:</strong> กาแฟ</p>
-              <p><strong>ราคา:</strong> 50 บาท</p>
-              <p>เหมาะสำหรับผู้ที่ต้องการกาแฟรสสชาติเข้มข้น มีกลิ่นหอม และเนื้อสัมผัสหนักแน่น</p>
-            </article>
-            <article className="coffee-card">
-              <h3>ลาเต้</h3>
-              <p><strong>ประเภท:</strong> กาแฟ</p>
-              <p><strong>ราคา:</strong> 60 บาท</p>
-              <p>เหมาะสำหรับผู้ที่ต้องการกาแฟรสชาตินุ่มนวล กลมกล่อม ไม่ขมจัด</p>
-            </article>
-            <article className="coffee-card">
-              <h3>มอคค่า</h3>
-              <p><strong>ประเภท:</strong> กาแฟ, ช็อกโกแลต</p>
-              <p><strong>ราคา:</strong> 60 บาท</p>
-              <p>เหมาะสำหรับผู้ที่ต้องการกาแฟรสสชาติกลมกล่อม หวานมัน และดื่มง่าย</p>
-            </article>
+            {
+              products.map((({thaiName, category, price, description, id}: Product) => {
+                return (<CoffeeCard key={id} name={thaiName} category={category} price={price} description={description} />);
+              }))
+            }
           </div>
         </section>
 
@@ -63,5 +67,3 @@ function App() {
     </>
   )
 }
-
-export default App

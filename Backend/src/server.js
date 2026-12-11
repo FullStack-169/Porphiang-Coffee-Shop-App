@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import { connectDatabase, reportDatabaseError } from './db.js';
 import { createApp } from './app.js';
 
@@ -10,6 +9,4 @@ try {
     });
 } catch (error) {
     reportDatabaseError(error);
-} finally {
-    await mongoose.disconnect();
 }

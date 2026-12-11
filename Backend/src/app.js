@@ -1,6 +1,6 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
-import { createBookStore } from './book-store.js';
+import { createCoffeeStore } from './coffee-store.js';
 
 const fields = ['name', 'thaiName', 'description', 'category', 'price'];
 const categories = ['beverage', 'bakery'];
@@ -27,7 +27,7 @@ function readCommand(body, partial = false) {
   return command;
 }
 
-export function createApp({ store = createBookStore() } = {}) {
+export function createApp({ store = createCoffeeStore() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -36,7 +36,7 @@ export function createApp({ store = createBookStore() } = {}) {
     next();
   });
   app.use(express.json({ limit: '100kb', strict: false }));
-  app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'course-book-api' }));
+  app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'coffee-shop-app' }));
 
   app.get('/api/products', async (req, res) => {
     const { limit = '20', offset = '0' } = req.query;
@@ -54,33 +54,33 @@ export function createApp({ store = createBookStore() } = {}) {
 
   app.post('/api/products', async (req, res) => {
     const command = readCommand(req.body);
-    if (!command) return problem(res, 422, 'Use title, author, sourceType and summary with valid string values');
-    const book = await store.insert(command);
-    res.status(201).location(`/api/books/${book.id}`).json({ data: book });
+    if (!command) return problem(res, 422, 'Use name, thaiName, description, category and price with valid values');
+    const product = await store.insert(command);
+    res.status(201).location(`/api/products/${product.name}`).json({ data: product });
   });
 
-  // This runs before any route that uses :id, including PATCH and DELETE.
-  app.param('id', (_req, res, next, id) => {
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) return problem(res, 422, 'id must be 24 hexadecimal characters');
+  // This runs before any route that uses :name, including PATCH and DELETE.
+  app.param('name', (_req, res, next, name) => {
+    if (name == null || name.trim() === "") return problem(res, 422, 'name must not be empty');
     next();
   });
 
-  app.get('/api/products/:id', async (req, res) => {
-    const book = await store.find(req.params.id);
-    if (!book) return problem(res, 404, 'Book not found');
-    res.json({ data: book });
+  app.get('/api/products/:name', async (req, res) => {
+    const product = await store.find(req.params.name);
+    if (!product) return problem(res, 404, 'product not found');
+    res.json({ data: product });
   });
 
-  app.patch('/api/products/:id', async (req, res) => {
+  app.patch('/api/products/:name', async (req, res) => {
     const command = readCommand(req.body, true);
-    if (!command) return problem(res, 422, 'Send at least one allowed book field with a valid string value');
-    const book = await store.update(req.params.id, command);
-    if (!book) return problem(res, 404, 'Book not found');
-    res.json({ data: book });
+    if (!command) return problem(res, 422, 'Send at least one allowed product field with a valid string value');
+    const product = await store.update(req.params.name, command);
+    if (!product) return problem(res, 404, 'product not found');
+    res.json({ data: product });
   });
 
-  app.delete('/api/products/:id', async (req, res) => {
-    if (!await store.remove(req.params.id)) return problem(res, 404, 'Book not found');
+  app.delete('/api/products/:name', async (req, res) => {
+    if (!await store.remove(req.params.name)) return problem(res, 404, 'product not found');
     res.status(204).end();
   });
 
@@ -89,9 +89,10 @@ export function createApp({ store = createBookStore() } = {}) {
     if (res.headersSent) return next(error);
     if (error.type === 'entity.parse.failed') return problem(res, 400, 'Invalid JSON');
     if (error.type === 'entity.too.large') return problem(res, 413, 'Request body too large');
-    if (error.code === 11000) return problem(res, 409, 'Book title already exists');
-    if (error.name === 'ValidationError') return problem(res, 422, 'Invalid book fields');
+    if (error.code === 11000) return problem(res, 409, 'product title already exists');
+    if (error.name === 'ValidationError') return problem(res, 422, 'Invalid product fields');
     // Driver errors may include credentials or hostnames; return a safe message.
+    console.error(error.stack);
     return problem(res, 500, 'Internal server error');
   });
   return app;

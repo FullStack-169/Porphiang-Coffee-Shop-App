@@ -1,7 +1,3 @@
-body {
-    font-family: "Noto Sans Thai Looped", sans-serif;
-}
-
 :root {
   --color-1: #5a3a2a;
   --color-2: #a0593b;
@@ -10,18 +6,44 @@ body {
   --color-5: #e5d2bd;
 }
 
-.color-1 {
+body {
+  font-family: "Noto Sans Thai Looped", sans-serif;
   color: var(--color-1);
+  background: var(--color-5);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  
 }
-.color-2 {
-  color: var(--color-2);
+
+header {
+  top: 0;
+  position: sticky;
+  background-color: var(--color-5);
+  box-shadow: 0 2px 8px -1px rgb(0, 0, 0, 0.1);
 }
-.color-3 {
-  color: var(--color-3);
+
+#navContainer {
+  display: flex;
+  margin: auto;
+  width: min(100%, 1300px);
+  justify-content: space-between;
 }
-.color-4 {
-  color: var(--color-4);
+
+#logo {
+  max-height: 70px;
+  float: left;
 }
-.color-5 {
-  color: var(--color-5);
+
+#navigator {
+  position: relative;
+  justify-content: right;
+  align-items: center;
+}
+
+#navigator > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-height: 50px;
 }

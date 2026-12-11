@@ -7,10 +7,9 @@ try {
     await connectDatabase();
     await Product.init();
     for (const product of products) {
-        const productId = product.name.trim().toLocaleLowerCase();
         await Product.updateOne(
-            { productId },
-            { $setOnInsert: { ...product, productId } },
+            { name: product.name },
+            { $setOnInsert: product },
             { upsert: true }
         );    
     }
