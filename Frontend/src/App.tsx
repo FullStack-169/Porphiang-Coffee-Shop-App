@@ -32,7 +32,6 @@ export default function App() {
           <h1 id="coffees-heading">การสั่งซื้อ</h1>
           <div id="products-filter">
             <input id="products-text-filter" type='text'/>
-            <
           </div>
           <div id="coffees-list">
             {

@@ -1,14 +1,18 @@
 import mongoose from 'mongoose';
 
 const orderSchema = new mongoose.Schema({
-    orderId: { type: String, required: true },
-    orderListId: { type: String, required: true },
+    orderList: {
+        type: mongoose.SchemaTypes.ObjectId,
+        ref: 'OrderList',
+        required: true
+    },
     product: {
         type: mongoose.SchemaTypes.ObjectId,
         ref: 'Product',
         required: true
     },
-    quantity: {type: Number, required: true}
+    price: { type: Number, required: true, min: 0 },
+    quantity: {type: Number, required: true, min: 1},
+    total: { type: Number, required: true, min: 0 }
 }, { timestamps: true, bufferCommands: false });
-orderSchema.index({ productId: 1 }, { unique: true });
-export const Book = mongoose.model('OrderList', orderSchema);
+export const Order = mongoose.model('Order', orderSchema);

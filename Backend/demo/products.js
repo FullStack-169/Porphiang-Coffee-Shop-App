@@ -4,83 +4,83 @@ export const products = [
     thaiName: "เอสเปรสโซ",
     description: "กาแฟเข้มข้น หอมกรุ่น รสหนักแน่น",
     category: "beverage",
-    price: "50"
+    price: 50
   },
   {
     name: "Latte",
     thaiName: "ลาเต้",
     description: "กาแฟนุ่มละมุน กลมกล่อม ไม่ขมจัด",
     category: "beverage",
-    price: "60"
+    price: 60
   },
   {
     name: "Mocha",
     thaiName: "มอคค่า",
     description: "กาแฟผสมช็อกโกแลต หวานมัน ดื่มง่าย",
     category: "beverage",
-    price: "60"
+    price: 60
   },
   {
     name: "Americano",
     thaiName: "อเมริกาโน่",
     description: "กาแฟดำรสสะอาด สดชื่น ดื่มง่าย",
     category: "beverage",
-    price: "55"
+    price: 55
   },
   {
     name: "Cappuccino",
     thaiName: "คาปูชิโน่",
     description: "กาแฟเข้มข้น พร้อมฟองนมนุ่มละมุน",
     category: "beverage",
-    price: "60"
+    price: 60
   },
   {
     name: "Caramel Macchiato",
     thaiName: "คาราเมล มัคคิอาโต้",
     description: "กาแฟหอมนุ่ม หวานละมุนกลิ่นคาราเมล",
     category: "beverage",
-    price: "65"
+    price: 65
   },
   {
     name: "Matcha Latte",
     thaiName: "มัทฉะลาเต้",
     description: "มัทฉะแท้เข้มข้น ผสมนมสดกลมกล่อม",
     category: "beverage",
-    price: "65"
+    price: 65
   },
   {
     name: "Thai Tea",
     thaiName: "ชาไทย",
     description: "ชาไทยเข้มข้น หอมมัน หวานกำลังดี",
     category: "beverage",
-    price: "50"
+    price: 50
   },
   {
     name: "Iced Cocoa",
     thaiName: "โกโก้เย็น",
     description: "โกโก้เข้มข้น หวานมัน ดื่มเพลิน",
     category: "beverage",
-    price: "55"
+    price: 55
   },
   {
     name: "Honey Lemon Tea",
     thaiName: "ชามะนาวน้ำผึ้ง",
     description: "ชามะนาวน้ำผึ้ง เปรี้ยวหวาน สดชื่น",
     category: "beverage",
-    price: "55"
+    price: 55
   },
   {
     name: "Plain Croissant",
     thaiName: "ครัวซองต์เนยสด",
     description: "กรอบนอกนุ่มใน หอมเนยสด",
     category: "bakery",
-    price: "65"
+    price: 65
   },
   {
     name: "Basque Burnt Cheesecake",
     thaiName: "ชีสเค้กหน้าไหม้",
     description: "ชีสเค้กเนื้อนุ่ม ชีสเข้มข้น หวานน้อย",
     category: "bakery",
-    price: "85"
+    price: 85
   }
 ];
