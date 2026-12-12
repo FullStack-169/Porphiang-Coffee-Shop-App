@@ -7,6 +7,7 @@ export function toApiOrderList(document) {
     return {
         id: String(document._id),
         customerName: document.customerName,
+        createdAt: document.createdAt,
     };
 }
 
@@ -23,8 +24,10 @@ export function toApiOrder(document) {
 
 export function createOrderListStore() {
     return {
-        async list({ limit, offset}) {
-            const documents = await OrderList.find().sort({ _id: 1 }).skip(offset).limit(limit);
+        async list({ limit, offset, search = "" }) {
+            const documents = await OrderList.find({
+                customerName: { $regex: search, $options: 'i' },
+            }).sort({ _id: -1 }).skip(offset).limit(limit);
             return documents.map(toApiOrderList);
         },
         async find(_id) {

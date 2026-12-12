@@ -25,10 +25,10 @@ export default function CoffeeCard(props: CoffeeCardProps) {
     return (
         <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3 }}>
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flexGrow: 1, p: 2.5 }}>
-                <Typography component="h3" variant="h6" sx={{ fontWeight: 700, minHeight: '3.5rem' }}>
+                <Typography component="h3" variant="h6" sx={{ fontWeight: 700, minHeight: '1rem' }}>
                     {props.product.thaiName}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1, minHeight: '2.5rem' }}>
+                <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1, minHeight: '1rem' }}>
                     {props.product.description}
                 </Typography>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>

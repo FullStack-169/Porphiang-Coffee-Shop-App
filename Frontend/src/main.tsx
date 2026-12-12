@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppBar, Box, Container, CssBaseline, Link, ThemeProvider, Toolbar, createTheme } from '@mui/material'
+import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import logoImage from './assets/horizontallogo.svg'
@@ -18,20 +19,25 @@ const theme = createTheme({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <AppBar position="sticky" color="inherit" elevation={1}>
-        <Toolbar disableGutters>
-          <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box component="img" src={logoImage} alt="Porphiang Coffee" sx={{ height: 70 }} />
-            <Box component="nav" aria-label="เมนูหลัก" sx={{ display: 'flex', gap: 2 }}>
-              <Link href="#coffees" underline="hover" color="inherit">รายการกาแฟ</Link>
-              <Link href="#order" underline="hover" color="inherit">การสั่งซื้อ</Link>
-            </Box>
-          </Container>
-        </Toolbar>
-      </AppBar>
-      <App />
-    </ThemeProvider>
+    <BrowserRouter>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppBar position="sticky" color="inherit" elevation={1}>
+          <Toolbar disableGutters>
+            <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Link href="/">
+                <Box component="img" src={logoImage} alt="Porphiang Coffee" sx={{ height: 70 }} />
+              </Link>
+              <Box component="nav" aria-label="เมนูหลัก" sx={{ display: 'flex', gap: 2 }}>
+                <Link href="/" underline="hover" color="inherit">รายการกาแฟ</Link>
+                <Link href="/orderlist" underline="hover" color="inherit">รายการสั่งซื้อ</Link>
+                <Link href="/products" underline="hover" color="inherit">จัดการสินค้า</Link>
+              </Box>
+            </Container>
+          </Toolbar>
+        </AppBar>
+        <App />
+      </ThemeProvider>
+    </BrowserRouter>
   </StrictMode>,
 )

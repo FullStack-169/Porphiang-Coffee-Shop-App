@@ -11,3 +11,21 @@ export interface Order {
   product: Product,
   quantity: number
 }
+
+export interface OrderListSummary {
+  id: string,
+  customerName: string,
+  createdAt: string
+}
+
+export interface OrderItem {
+  id: string,
+  orderList: string,
+  product: Product,
+  price: number,
+  quantity: number
+}
+
+export interface OrderListDetail extends OrderListSummary {
+  orders: OrderItem[]
+}
