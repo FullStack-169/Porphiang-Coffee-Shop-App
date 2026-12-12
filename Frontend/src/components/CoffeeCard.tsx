@@ -23,14 +23,18 @@ export default function CoffeeCard(props: CoffeeCardProps) {
     const [quantity, setQuantity] = useState(1);
 
     return (
-        <Card>
-            <CardContent sx={{ display: 'flex', flexDirection: 'column' }}>
-                <Typography component="h3" variant="h6" sx={{ mb: 1 }}>{props.product.thaiName}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1, flexGrow: 1 }}>
+        <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3 }}>
+            <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flexGrow: 1, p: 2.5 }}>
+                <Typography component="h3" variant="h6" sx={{ fontWeight: 700, minHeight: '3.5rem' }}>
+                    {props.product.thaiName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1, minHeight: '2.5rem' }}>
                     {props.product.description}
                 </Typography>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>฿{props.product.price}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
+                        ฿{props.product.price.toLocaleString('th-TH')}
+                    </Typography>
                     <Chip label={mapCategoryLabel(props.product.category)} size="small" />
                 </Box>
                 <NumberSpinner
@@ -42,14 +46,26 @@ export default function CoffeeCard(props: CoffeeCardProps) {
                     max={100}
                     onValueChange={(value) => setQuantity(value ?? 1)}
                 />
-                {!props.isInCart ?
-                    (<>
-                        <Button onClick={() => props.handleAddCart(props.product, quantity)} variant="contained" fullWidth sx={{ mt: 1.5 }}>ใส่ในตะกร้า</Button> 
-                    </>)
-                    : <>
-                        <Button onClick={() => props.handleRemoveCart(props.product)} variant="outlined" fullWidth sx={{ mt: 1.5 }}>ถอนจากตะกร้า</Button> 
-                    </>
-                }
+                {props.isInCart ? (
+                    <Button
+                        onClick={() => props.handleRemoveCart(props.product)}
+                        variant="outlined"
+                        color="error"
+                        fullWidth
+                        size="large"
+                    >
+                        ถอนจากตะกร้า
+                    </Button>
+                ) : (
+                    <Button
+                        onClick={() => props.handleAddCart(props.product, quantity)}
+                        variant="contained"
+                        fullWidth
+                        size="large"
+                    >
+                        เพิ่มลงตะกร้า
+                    </Button>
+                )}
             </CardContent>
         </Card>
     );
