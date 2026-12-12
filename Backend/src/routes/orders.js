@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler, HttpError } from '../http/errors.js';
-import { parseCreateOrder, parseListQuery, parseOrder, isObjectId } from '../http/validation.js';
+import { parseCreateOrder, parseListQuery, isObjectId } from '../http/validation.js';
 
 export function ordersRouter({ orderListStore, orderStore, productStore }) {
     const router = Router();

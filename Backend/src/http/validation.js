@@ -49,10 +49,11 @@ export function parseListQuery(query) {
     const take = Number(limit), skip = Number(offset);
     if (take < 1 || take > 100 || !Number.isSafeInteger(skip))
         throw new HttpError(422, 'limit must be 1..100 and offset must be >= 0');
-    if (filterCategory !== undefined && !categories.includes(filterCategory))
+    const filterCategories = filterCategory?.split(',');
+    if (filterCategories?.some(category => !categories.includes(category)))
         throw new HttpError(422, 'Unknown category');
 
-    return { limit: take, offset: skip, search: search.trim(), filterCategory };
+    return { limit: take, offset: skip, search: search.trim(), filterCategory: filterCategories };
 }
 
 export function parseOrderList(body) {

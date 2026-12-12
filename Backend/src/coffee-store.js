@@ -14,19 +14,16 @@ export function toApiProduct(document) {
 
 export function createCoffeeStore() {
     return {
-        async list({ limit, offset, search = "", filterCategory}) {
+        async list({ limit, offset, search = "", filterCategory }) {
             const searchRegex = { $regex: search, $options: 'i' };
-            const documents = await Product.find({
-                $or: [
-                    { name: searchRegex },
-                    { thaiName: searchRegex }
-                ],
-                ...(filterCategory && { category: filterCategory })
-            }).sort({ _id: 1 }).skip(offset).limit(limit);
+            const documents = await Product.find(({
+                $or: [{ name: searchRegex }, { thaiName: searchRegex }],
+                ...(filterCategory?.length && { category: { $in: filterCategory } })
+            })).sort({ _id: 1 }).skip(offset).limit(limit);
             return documents.map(toApiProduct);
         },
         async find(name) {
-            const document = await Product.findOne({name});
+            const document = await Product.findOne({ name });
             return document ? toApiProduct(document) : null;
         },
         async findById(_id) {
@@ -43,7 +40,7 @@ export function createCoffeeStore() {
             return document ? toApiProduct(document) : null;
         },
         async remove(name) {
-            const document = await Product.findOneAndDelete({name});
+            const document = await Product.findOneAndDelete({ name });
             return document !== null;
         }
     };
