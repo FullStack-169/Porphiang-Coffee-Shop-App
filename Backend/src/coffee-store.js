@@ -29,6 +29,10 @@ export function createCoffeeStore() {
             const document = await Product.findOne({name});
             return document ? toApiProduct(document) : null;
         },
+        async findById(_id) {
+            const document = await Product.findById(_id);
+            return document ? toApiProduct(document) : null;
+        },
         async insert(command) {
             const document = await Product.create({ ...command });
             return toApiProduct(document);

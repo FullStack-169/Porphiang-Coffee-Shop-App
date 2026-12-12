@@ -13,6 +13,5 @@ const orderSchema = new mongoose.Schema({
     },
     price: { type: Number, required: true, min: 0 },
     quantity: {type: Number, required: true, min: 1},
-    total: { type: Number, required: true, min: 0 }
 }, { timestamps: true, bufferCommands: false });
 export const Order = mongoose.model('Order', orderSchema);

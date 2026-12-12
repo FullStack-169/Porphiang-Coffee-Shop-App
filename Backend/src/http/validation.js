@@ -65,15 +65,31 @@ export function parseOrderList(body) {
     return { customerName: body.customerName.trim() };
 }
 
+export function parseCreateOrder(body) {
+    const bad = () => new HttpError(422, 'Invalid order fields');
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw bad();
+
+    const keys = Object.keys(body);
+    if (keys.length !== 2 || !keys.includes('customerName') || !keys.includes('orders')) {
+        throw bad();
+    }
+    if (!isText(body.customerName) || !Array.isArray(body.orders) || !body.orders.length) {
+        throw bad();
+    }
+
+    return {
+        customerName: body.customerName.trim(),
+        orders: body.orders.map(order => parseOrder(order)),
+    };
+}
+
 export function parseOrder(body, { partial = false } = {}) {
     const bad = () => new HttpError(422, 'Invalid order fields');
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw bad();
 
     const rules = {
         product: isObjectId,
-        price: isNumber,
-        quantity: isNumber,
-        total: isNumber,
+        quantity: v => isNumber(v) && Number.isInteger(v) && v > 0,
     };
     const keys = Object.keys(body);
     if (!keys.length || keys.some(key => !(key in rules))) throw bad();

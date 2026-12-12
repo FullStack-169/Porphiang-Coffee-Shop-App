@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { randomUUID } from 'node:crypto';
 import { createCoffeeStore } from './coffee-store.js';
-import { createOrderListStore, createOrderStore } from './order-list.js';
+import { createOrderListStore, createOrderStore } from './order-list-store.js';
 import { HttpError, sendProblem } from './http/errors.js';
 import { productsRouter } from './routes/products.js';
 import { ordersRouter } from './routes/orders.js';
@@ -32,7 +32,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' })); // strict:false isn't needed
   app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'coffee-shop-app' }));
   app.use('/api/products', productsRouter(productStore));
-  app.use('/api/orders', ordersRouter({ orderListStore, orderStore }));
+  app.use('/api/orders', ordersRouter({ orderListStore, orderStore, productStore }));
 
   app.use((_req, res) => sendProblem(res, 404, 'Endpoint not found'));
   app.use((error, _req, res, next) => {

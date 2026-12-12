@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import CoffeeCard from './components/CoffeeCard';
+import Filter from './components/filter';
 
 interface Product {
   id: string,
@@ -13,15 +14,19 @@ interface Product {
 
 export default function App() {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    fetch("/api/products").then((res) => {
+  function fetchProducts(searchText = "") {
+    const query = new URLSearchParams({ search: searchText });
+    fetch(`/api/products?${query}`).then((res) => {
       if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
       return res.json();
     }).then((json) => setProducts(json.data)).catch((error) => {
       console.error("Failed to fetch products:", error);
     });
-  }, [])
+  }
+
+  useEffect(fetchProducts, []);
 
   return (
     <>
@@ -30,9 +35,7 @@ export default function App() {
       <main>
         <section id="coffees" aria-labelledby="coffees-heading">
           <h1 id="coffees-heading">การสั่งซื้อ</h1>
-          <div id="products-filter">
-            <input id="products-text-filter" type='text'/>
-          </div>
+          <Filter value={search} setValue={(setSearch)} handleConfirm={() => fetchProducts(search)} />
           <div id="coffees-list">
             {
               products.map((({thaiName, category, price, description, id}: Product) => {

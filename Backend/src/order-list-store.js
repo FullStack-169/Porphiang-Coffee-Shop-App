@@ -18,7 +18,6 @@ export function toApiOrder(document) {
         product: document.product ? toApiProduct(document.product) : null,
         price: Number(document.price),
         quantity: Number(document.quantity),
-        total: Number(document.total)
     };
 }
 
@@ -32,9 +31,9 @@ export function createOrderListStore() {
             const document = await OrderList.findById(_id);
             return document ? toApiOrderList(document) : null;
         },
-        async update(_id, command) {
-            const document = await OrderList.findByIdAndUpdate(_id, { $set: { ...command } }, { returnDocument: 'after', runValidators: true });
-            return document ? toApiOrderList(document) : null;
+        async remove(_id) {
+            const document = await OrderList.findByIdAndDelete(_id);
+            return document !== null;
         },
         async insert(customerName) {
             const document = await OrderList.create({ customerName });
@@ -60,9 +59,15 @@ export function createOrderStore() {
             const document = await created.populate('product');
             return toApiOrder(document);
         },
-        async update(_id, command) {
-            const document = await Order.findByIdAndUpdate(_id, { $set: { ...command } }, { returnDocument: 'after', runValidators: true }).populate('product');
-            return document ? toApiOrder(document) : null;
+        async insertMany(commands) {
+            const created = await Order.insertMany(commands);
+            const documents = await Order.find({ _id: { $in: created.map(document => document._id) } })
+                .populate('product')
+                .sort({ _id: 1 });
+            return documents.map(toApiOrder);
+        },
+        async removeByOrderList(orderListId) {
+            await Order.deleteMany({ orderList: orderListId });
         },
     };
 }

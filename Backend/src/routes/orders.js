@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { asyncHandler, HttpError } from '../http/errors.js';
-import { parseListQuery, parseOrder, parseOrderList, isObjectId } from '../http/validation.js';
+import { parseCreateOrder, parseListQuery, parseOrder, isObjectId } from '../http/validation.js';
 
-export function ordersRouter({ orderListStore, orderStore }) {
+export function ordersRouter({ orderListStore, orderStore, productStore }) {
     const router = Router();
 
     router.param('orderListId', (_req, _res, next, id) =>
@@ -18,41 +18,44 @@ export function ordersRouter({ orderListStore, orderStore }) {
     }));
 
     router.post('/', asyncHandler(async (req, res) => {
-        const orderList = await orderListStore.insert(parseOrderList(req.body).customerName);
-        res.status(201)
-            .location(`/api/orders/${orderList.id}`)
-            .json({ data: orderList });
+        const command = parseCreateOrder(req.body);
+        const products = await Promise.all(command.orders.map(order => productStore.findById(order.product)));
+        const missingProduct = command.orders.find((_order, index) => !products[index]);
+        if (missingProduct) {
+            throw new HttpError(404, `product not found: ${missingProduct.product}`);
+        }
+
+        const orderList = await orderListStore.insert(command.customerName);
+        try {
+            const orders = await orderStore.insertMany(command.orders.map((order, index) => {
+                const price = products[index].price;
+                return {
+                    orderList: orderList.id,
+                    product: order.product,
+                    price,
+                    quantity: order.quantity,
+                };
+            }));
+            res.status(201)
+                .location(`/api/orders/${orderList.id}`)
+                .json({ data: { ...orderList, orders } });
+        } catch (error) {
+            await orderStore.removeByOrderList(orderList.id);
+            await orderListStore.remove(orderList.id);
+            throw error;
+        }
     }));
 
-    router.get('/:orderListId/items', asyncHandler(async (req, res) => {
-        if (!await orderListStore.find(req.params.orderListId)) {
-            throw new HttpError(404, 'order list not found');
-        }
-        const data = await orderStore.list(req.params.orderListId);
-        res.json({ data });
-    }));
+    router.get('/:orderListId', asyncHandler(async (req, res) => {
+        const orderList = await orderListStore.find(req.params.orderListId);
+        if (!orderList) throw new HttpError(404, 'order list not found');
 
-    router.post('/:orderListId/items', asyncHandler(async (req, res) => {
-        if (!await orderListStore.find(req.params.orderListId)) {
-            throw new HttpError(404, 'order list not found');
-        }
-        const order = await orderStore.insert({
-            orderList: req.params.orderListId,
-            ...parseOrder(req.body),
-        });
-        res.status(201)
-            .location(`/api/orders/items/${order.id}`)
-            .json({ data: order });
+        const orders = await orderStore.list(req.params.orderListId);
+        res.json({ data: { ...orderList, orders } });
     }));
 
     router.get('/items/:orderId', asyncHandler(async (req, res) => {
-        const order = await orderStore.find(req.params.id);
-        if (!order) throw new HttpError(404, 'order not found');
-        res.json({ data: order });
-    }));
-
-    router.patch('/items/:orderId', asyncHandler(async (req, res) => {
-        const order = await orderStore.update(req.params.id, parseOrder(req.body, { partial: true }));
+        const order = await orderStore.find(req.params.orderId);
         if (!order) throw new HttpError(404, 'order not found');
         res.json({ data: order });
     }));
