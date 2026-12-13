@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Box,
   Button,
@@ -67,29 +67,35 @@ export default function ProductManagement() {
   const [formValues, setFormValues] = useState<ProductFormValues>(emptyForm)
   const [productToDelete, setProductToDelete] = useState<Product | null>(null)
   const [message, setMessage] = useState<SnackbarMessage | null>(null)
+  const activeRequest = useRef<AbortController | null>(null)
 
-  const loadProducts = async (search = '') => {
+  const loadProducts = useCallback(async (search = '') => {
+    activeRequest.current?.abort()
+    const controller = new AbortController()
+    activeRequest.current = controller
     setIsLoading(true)
     setLoadError(false)
     try {
       const query = new URLSearchParams({ limit: '100', search })
-      const result = await fetchJson<{ data: Product[] }>(`/api/products?${query}`)
+      const result = await fetchJson<{ data: Product[] }>(`/api/products?${query}`, { signal: controller.signal })
+      if (controller.signal.aborted) return
       setProducts(result.data)
     } catch (error) {
+      if (controller.signal.aborted) return
       console.error('Failed to load products:', error)
       setProducts([])
       setLoadError(true)
       setMessage({ severity: 'error', text: 'ไม่สามารถโหลดสินค้าได้ กรุณาลองอีกครั้ง' })
     } finally {
-      setIsLoading(false)
+      if (!controller.signal.aborted) setIsLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
     void loadProducts()
-    // Load the initial product list once; searches are submitted by the form.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    return () => activeRequest.current?.abort()
+  }, [loadProducts])
 
   const openCreateDialog = () => {
     setEditingProduct(null)
@@ -122,6 +128,11 @@ export default function ProductManagement() {
 
   const handleSaveProduct = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const price = Number(formValues.price)
+    if (!Number.isFinite(price) || price < 0) {
+      setMessage({ severity: 'error', text: 'กรุณากรอกราคาที่ถูกต้อง' })
+      return
+    }
     setIsSaving(true)
 
     const body = {
@@ -129,7 +140,7 @@ export default function ProductManagement() {
       name: formValues.name.trim(),
       thaiName: formValues.thaiName.trim(),
       description: formValues.description.trim(),
-      price: Number(formValues.price),
+      price,
     }
 
     try {
@@ -263,11 +274,12 @@ export default function ProductManagement() {
                     </Typography>
                     <Typography sx={{ fontWeight: 700 }}>{formatPrice(product.price)}</Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Box sx={{ display: 'flex', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
                     <Button
                       variant="outlined"
                       startIcon={<EditOutlinedIcon />}
                       onClick={() => openEditDialog(product)}
+                      sx={{ flex: { xs: 1, sm: 'none' } }}
                     >
                       แก้ไข
                     </Button>
@@ -276,6 +288,7 @@ export default function ProductManagement() {
                       color="error"
                       startIcon={<DeleteOutlineIcon />}
                       onClick={() => setProductToDelete(product)}
+                      sx={{ flex: { xs: 1, sm: 'none' } }}
                     >
                       ลบ
                     </Button>

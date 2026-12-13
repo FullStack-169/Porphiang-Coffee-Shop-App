@@ -81,7 +81,6 @@ export default function NumberSpinner({
                     render={
                         <Button
                             variant="outlined"
-                            aria-label="Decrease"
                             size={size}
                             sx={{
                                 borderTopRightRadius: 0,
@@ -130,7 +129,6 @@ export default function NumberSpinner({
                     render={
                         <Button
                             variant="outlined"
-                            aria-label="Increase"
                             size={size}
                             sx={{
                                 borderTopLeftRadius: 0,

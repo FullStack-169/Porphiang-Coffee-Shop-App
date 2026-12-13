@@ -34,10 +34,10 @@ export default function Filter({ value, handleConfirm, formats, handleFormat }: 
                         width: 500,
                     },
                 }}>
-                <ToggleButton value="beverage" aria-label="beverage">
+                <ToggleButton value="beverage">
                     <Typography>เครื่องดื่ม</Typography>
                 </ToggleButton>
-                <ToggleButton value="bakery" aria-label="bakery">
+                <ToggleButton value="bakery">
                     <Typography>เบเกอรี่</Typography>
                 </ToggleButton>
             </ToggleButtonGroup>

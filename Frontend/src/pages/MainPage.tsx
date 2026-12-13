@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Box,
   Button,
@@ -76,6 +76,8 @@ export default function MainPage() {
     severity: 'success' | 'error';
     text: string;
   } | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
+  const searchRef = useRef("");
 
   const findProductInCart = (product: Product, ordersArg: Order[] | undefined = undefined) => (ordersArg ? ordersArg : orders).find((order) => order.product.id === product.id);
 
@@ -142,29 +144,37 @@ export default function MainPage() {
   }
 
   const fetchProducts = useCallback(async (searchText: string) => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setIsLoading(true);
+    setCheckoutMessage(null);
     try {
       const query = new URLSearchParams({ search: searchText });
       if (categoriesFilter.length > 0) {
         query.set("filterCategory", categoriesFilter.join(","));
       }
-      const response = await fetch(`/api/products?${query}`);
+      const response = await fetch(`/api/products?${query}`, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
       const json: { data: Product[] } = await response.json();
+      if (controller.signal.aborted) return;
       setProducts(json.data);
       
     } catch (error) {
+      if (controller.signal.aborted) return;
       setProducts([]);
       setCheckoutMessage({ severity: 'error', text: 'ไม่สามารถค้นหาได้ โปรดลองอีกครั้ง' });
       console.error("Failed to fetch products:", error);
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   }, [categoriesFilter]);
 
   useEffect(() => {
-    fetchProducts(search);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoriesFilter]);
+    void fetchProducts(searchRef.current);
+  }, [categoriesFilter, fetchProducts]);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
   return (
     <>
@@ -183,6 +193,7 @@ export default function MainPage() {
           <Filter
             value={search}
             handleConfirm={(searchText) => {
+              searchRef.current = searchText;
               setSearch(searchText);
               fetchProducts(searchText);
             }}
@@ -194,11 +205,13 @@ export default function MainPage() {
             : products.length > 0 ?
               <Box sx={{
                 display: 'grid',
-                gridTemplateColumns: 'minmax(0, 1fr)',
+                gridTemplateColumns: {
+                  xs: 'repeat(1, minmax(0, 1fr))',
+                  sm: 'repeat(2, minmax(0, 1fr))',
+                  md: 'repeat(3, minmax(0, 1fr))',
+                  lg: 'repeat(4, minmax(0, 1fr))',
+                },
                 gap: 2.5,
-                '@media (min-width: 600px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-                '@media (min-width: 900px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
-                '@media (min-width: 1200px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
               }}>
                 {
                   products.map((product) => (
